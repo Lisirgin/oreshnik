@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest android:installLocation="preferExternal" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+  <application android:icon="@mipmap/app_icon" android:label="@string/app_name">
+    <!-- Launcher-активность Unity: при кастомном main-манифесте её нужно объявить здесь же -->
+    <activity
+        android:name="com.unity3d.player.UnityPlayerGameActivity"
+        android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"
+        android:enabled="true"
+        android:exported="true"
+        android:hardwareAccelerated="false"
+        android:launchMode="singleTask"
+        android:resizeableActivity="true"
+        android:screenOrientation="portrait"
+        android:theme="@style/BaseUnityGameActivityTheme">
+      <intent-filter>
+        <category android:name="android.intent.category.LAUNCHER" />
+        <action android:name="android.intent.action.MAIN" />
+      </intent-filter>
+      <meta-data android:name="unityplayer.UnityActivity" android:value="true" />
+      <meta-data android:name="android.app.lib_name" android:value="game" />
+      <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="@string/FreeformWindowSize_maximize" />
+      <meta-data android:name="WindowManagerPreference:FreeformWindowOrientation" android:value="@string/FreeformWindowOrientation_portrait" />
+      <meta-data android:name="notch_support" android:value="true" />
+      <layout android:minHeight="300px" android:minWidth="400px" />
+    </activity>
+    <!-- Свой ContentProvider для раздачи скачанного APK обновления -->
+    <provider
+        android:name="com.angrycatgameprod.oreshnik.ApkProvider"
+        android:authorities="com.angrycatgameprod.oreshnik.apkprovider"
+        android:exported="true"
+        android:grantUriPermissions="true" />
+  </application>
+  <supports-screens android:smallScreens="true" android:normalScreens="true" android:largeScreens="true" android:xlargeScreens="true" android:anyDensity="true" />
+</manifest>
