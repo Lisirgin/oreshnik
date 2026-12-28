@@ -1,0 +1,45 @@
+name: Oreshnik Android Build
+
+on:
+  workflow_dispatch:   # запуск кнопкой с телефона, без тегов и пушей
+
+# если GitHub напишет "unable to resolve action" — замени v4 на v2 в строках uses:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      UNITY_VERSION: 6000.3.0f1
+      UNITY_EMAIL:    ${{ secrets.UNITY_EMAIL }}      # ← логин Unity (email)
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}   # ← пароль Unity
+      # UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}     # раскомментируй ТОЛЬКО если лицензия Plus/Pro
+      KEYSTORE_B64:    ${{ secrets.KEYSTORE_BASE64 }}  # ← файл ключа в base64 (доложим шагом позже)
+      KEYSTORE_PASS:   ${{ secrets.KEYSTORE_PASS }}    # ← пароль keystore
+      KEYALIAS_NAME:   ${{ secrets.KEYALIAS_NAME }}    # ← имя alias внутри ключа
+      KEYALIAS_PASS:   ${{ secrets.KEYALIAS_PASS }}    # ← пароль alias
+      # ↑ если у тебя секреты названы иначе — поправь только слово после "secrets." в этих 6 строках, тело ниже не трогай
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack keystore
+        run: printf '%s' "$KEYSTORE_B64" | base64 -d > "$GITHUB_WORKSPACE/oreshnik.keystore"
+
+      - name: Activate Unity
+        uses: game-ci/unity-activate@v4
+
+      - name: Build APK
+        uses: game-ci/unity-builder@v4
+        with:
+          unityVersion: ${{ env.UNITY_VERSION }}
+          targetPlatform: Android
+          buildName: Oreshnik
+          buildsPath: build
+          keystoreName: ${{ github.workspace }}/oreshnik.keystore
+          keystorePass: ${{ env.KEYSTORE_PASS }}
+          keyaliasName: ${{ env.KEYALIAS_NAME }}
+          keyaliasPass: ${{ env.KEYALIAS_PASS }}
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Oreshnik-Android
+          path: build/Android
